@@ -1,0 +1,477 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/python3.11.13/bin/python3.11
+cachedir: .pytest_cache
+hypothesis profile 'default' -> database=DirectoryBasedExampleDatabase('/data/q00887602/test_from_community/Community-Use-Case-Testing/.hypothesis/examples')
+rootdir: /data/q00887602/test_from_community/Community-Use-Case-Testing
+plugins: hypothesis-6.70.1, anyio-4.10.0
+collecting ... collected 3696 items / 3695 deselected / 1 selected
+
+v2.13.0/inductor_npu/test_torchinductor_opinfo.py::TestInductorOpInfoPRIVATEUSE1::test_comprehensive_masked_var_npu_float32 [W1207 02:30:10.700111391 ToKernelNpu.cpp:40] Warning: Device do not support double dtype now, dtype cast replace with float. (function operator())
+FAILED [100%]
+
+=================================== FAILURES ===================================
+___ TestInductorOpInfoPRIVATEUSE1.test_comprehensive_masked_var_npu_float32 ____
+
+self = <inductor_npu.test_torchinductor_opinfo.TestInductorOpInfoPRIVATEUSE1 testMethod=test_comprehensive_masked_var_npu_float32>
+device = 'npu:0', dtype = torch.float32
+op = ReductionOpInfo(name='masked.var', ref=<function reference_masked_std_var.<locals>.func at 0x7f617bcc20c0>, aliases=()...ght=False, is_factory_function=False, skip_correctness_check_compile_vs_eager=False, has_nondeterministic_output=False)
+
+    @onlyNativeDeviceTypes
+    @suppress_warnings
+    @skipCUDAMemoryLeakCheckIf(
+        True
+    )  # inductor kernels failing this test intermittently
+    @unittest.skipUnless(NPU_AVAILABLE, "NPU not available")
+    @unittest.skipUnless(NPU_TRITON_AVAILABLE, "NPU Triton (CANN) not available")
+    @skipCPUIf(not HAS_CPU, "Skipped! Supported CPU compiler not found")
+    @unittest.skipIf(TEST_WITH_ASAN, "Skipped under ASAN")
+    @skipIfTorchDynamo("Test uses dynamo already")
+    @skipIfCrossRef
+    
+    @_ops([op for op in op_db[START:END] if op.name not in _NPU_UNSUPPORTED_OPS])
+    @skipOps(test_skips_or_fails)
+    @patch("torch._dynamo.config.raise_on_unsafe_aot_autograd", True)
+    @torch._inductor.config.patch(
+        {"implicit_fallbacks": False, "triton.autotune_pointwise": False}
+    )
+    @torch._inductor.config.patch("shape_padding", False)
+    @collection_decorator
+    def test_comprehensive(self, device, dtype, op):
+        device_type = torch.device(device).type
+    
+        _NPU_HARD_SKIP = {
+            "rmatmul",
+            # 后续发现新的 skipOps 不生效的 op 时加到这里
+            "__rmatmul__",
+        }
+        # if device_type == "npu" and op.name in _NPU_HARD_SKIP:
+        #     raise unittest.SkipTest(f"NPU: {op.name} not supported (hard skip)")
+        #
+        # [NPU-CHANGE] 接受 npu
+        if device_type not in (GPU_TYPE, "cpu", "npu"):
+            raise AssertionError(f"Unexpected device_type: {device_type}")
+    
+        torch._dynamo.reset()
+        with torch.no_grad():
+            if device_type == "cuda":
+                torch.cuda.empty_cache()
+            elif device_type == "xpu":
+                torch.xpu.empty_cache()
+            elif device_type == "npu":
+                torch.npu.empty_cache()
+    
+        op_name = op.name
+        if op.variant_test_name:
+            op_name += f".{op.variant_test_name}"
+    
+        if device_type == "npu" and op_name in _AUTOTUNE_POINTWISE_OPS:
+            _prev_autotune_pointwise = torch._inductor.config.triton.autotune_pointwise
+            torch._inductor.config.triton.autotune_pointwise = True
+            self.addCleanup(
+                setattr,
+                torch._inductor.config.triton,
+                "autotune_pointwise",
+                _prev_autotune_pointwise,
+            )
+    
+        if device_type == "npu" and op_name in _IMPLICIT_FALLBACK_OPS:
+            _prev_implicit_fallbacks = torch._inductor.config.implicit_fallbacks
+            torch._inductor.config.implicit_fallbacks = True
+            self.addCleanup(
+                setattr,
+                torch._inductor.config,
+                "implicit_fallbacks",
+                _prev_implicit_fallbacks,
+            )
+    
+        if device_type == "npu" and dtype in (torch.uint16, torch.uint32):
+            raise unittest.SkipTest("NPU does not support uint16/uint32")
+        # Skip dtype=torch.uint8 for all ops except upsample and interpolate:
+        allowed_dtypes = [f16, f32, f64, i32, i64, b8]
+        if op_name not in (
+            "nn.functional.interpolate.bilinear",
+            "nn.functional.interpolate.bicubic",
+            "nn.functional.upsample_bilinear",
+            "nn.functional.upsample_nearest",
+            "fill",
+            "full_like",
+        ):
+            if dtype not in allowed_dtypes:
+                raise unittest.SkipTest("Skipped!")
+    
+        if dtype in inductor_skips[device_type].get(op_name, set()):
+            test_expect = ExpectedTestResult.SKIP
+        elif (
+            device_type == "cpu"
+            and IS_LINUX
+            and dtype
+            in inductor_expected_failures_single_sample[device_type].get(op_name, set())
+        ) or dtype in inductor_gradient_expected_failures_single_sample[
+            device_type
+        ].get(op_name, set()):
+            test_expect = ExpectedTestResult.XFAILURE
+        else:
+            test_expect = ExpectedTestResult.SUCCESS  # noqa: F841
+    
+        overridden_kwargs = {}
+        overridden_kwargs.update(
+            inductor_override_kwargs.get(device_type, {}).get(op_name, {})
+        )
+        overridden_kwargs.update(
+            inductor_override_kwargs.get(device_type, {}).get((op_name, dtype), {})
+        )
+        func = op.get_op()
+    
+        def fn(*args, **kwargs):
+            return func(*args, **kwargs)
+    
+        requires_grad = (
+            op.supports_autograd
+            and dtype in op.supported_backward_dtypes(device_type)
+            # TODO: OpInfo really ought to error out for this case, but it's
+            # not exercised in test_ops_gradients atm.  The problem is not
+            # complex32 per-se (which is supported by data movement only ops)
+            # but that when we do backwards we expect other ops like add to work
+            and dtype != torch.complex32
+        )
+        if device_type == "npu" and dtype == torch.float64:
+            raise unittest.SkipTest("NPU does not fully support float64 (aclnn/BiShengIR)")
+        samples = op.sample_inputs(device, dtype, requires_grad=requires_grad)
+        extra = _inductor_extra_samples(op_name, device, dtype, requires_grad)
+        if extra:
+            samples = itertools.chain(samples, extra)
+    
+        if (
+            dtype in inductor_one_sample.get(device_type, {}).get(op_name, {})
+        ) and not ALL_SAMPLES:
+            if isinstance(samples, (list, tuple)):
+                samples = [samples[0]]
+            else:
+                samples = [next(samples)]
+    
+        class HasRngOp(TorchDispatchMode):
+            def __init__(self) -> None:
+                super().__init__()
+                self.has_rng_op = False
+    
+            def __torch_dispatch__(self, func, types, args, kwargs=None):
+                kwargs = kwargs if kwargs else {}
+                if torch.Tag.nondeterministic_seeded in func.tags:
+                    self.has_rng_op = True
+    
+                return func(*args, **kwargs)
+    
+        def do_nopython_and_has_rng(fn, args, kwargs):
+            try:
+                mode = FakeTensorMode()
+    
+                def map_to_fake(e):
+                    if isinstance(e, torch.Tensor):
+                        return mode.from_tensor(e)
+                    else:
+                        return e
+    
+                args, kwargs = tree_map(map_to_fake, (args, kwargs))
+                with HasRngOp() as rng_mode, mode:
+                    with enable_python_dispatcher():
+                        fn(*args, **kwargs)
+    
+            except (DataDependentOutputException, DynamicOutputShapeException):
+                return False, rng_mode.has_rng_op
+    
+            return True, rng_mode.has_rng_op
+    
+        def get_contexts(has_rng_op, args, kwargs):
+            if has_rng_op:
+                return (
+                    (
+                        contextlib.nullcontext,
+                        {"assert_equal": False},
+                    ),
+                )
+    
+            ctx = functools.partial(maybe_skip_size_asserts, op)
+            if op_name in CUSTOM_ASSERT_EQUALS_FNS:
+                assert_equal_fn = CUSTOM_ASSERT_EQUALS_FNS[op_name](args, kwargs)
+                return (
+                    (
+                        ctx,
+                        {"assert_equal": assert_equal_fn},
+                    ),
+                )
+    
+            return ((ctx, {}),)
+    
+        try:
+    
+            def _get_tolerances(dtype):
+                _custom_tolerances = {
+                    torch.float32: (1.3e-5, 1.5e-5),
+                }
+                # When we are running opportunistic_fastatomics, we will expect some floating point rounding
+                # errors as the order of operation is not guaranteed.
+                if dtype in _custom_tolerances:
+                    return _custom_tolerances[dtype]
+                else:
+                    return None, None
+    
+            for sample_input in samples:
+                if (
+                    device_type == "npu"
+                    and sample_input.kwargs.get("dtype") == torch.float64
+                ):
+                    continue
+                if (
+                    device_type == "npu"
+                    and sample_input.kwargs.get("memory_format") == torch.channels_last
+                ):
+                    continue
+                if (
+                    device_type == "npu"
+                    and op_name == "new_full"
+                    and sample_input.kwargs.get("dtype") in (torch.float64, "torch.float64")
+                ):
+                    continue
+                args = [sample_input.input] + list(sample_input.args)
+                kwargs = sample_input.kwargs
+                rtol, atol = _get_tolerances(dtype)
+                no_python, has_rng_op = do_nopython_and_has_rng(fn, args, kwargs)
+                for context_fn, kwarg_overrides in get_contexts(
+                    has_rng_op, args, kwargs
+                ):
+                    with context_fn():
+                        # Base kwargs
+                        adjusted_kwargs = {
+                            "check_lowp": False,
+                            "nopython": no_python,
+                            "check_has_compiled": no_python,
+                            "atol": atol,
+                            "rtol": rtol,
+                        }
+    
+                        # Backend-specific adjustments
+                        # Triton（NPU 上即 CANN Triton）
+                        if NPU_TRITON_AVAILABLE:
+                            adjusted_kwargs.update(
+                                copy_to_gpu=False,
+                            )
+                            if device_type in (GPU_TYPE, "npu"):
+                                adjusted_kwargs["reference_in_float"] = False
+    
+                        # skip checking gradient on CPU for now
+                        if device_type in (GPU_TYPE, "npu"):
+                            adjusted_kwargs.update(
+                                check_gradient=requires_grad,
+                                output_process_fn_grad=sample_input.output_process_fn_grad,
+                            )
+                        else:
+                            adjusted_kwargs["check_gradient"] = False
+    
+                        # Update with overridden kwargs and context-specific overrides
+                        adjusted_kwargs.update(overridden_kwargs)
+                        adjusted_kwargs.update(kwarg_overrides)
+    
+                        if (
+                            device_type == "npu"
+                            and op_name in _THREE_WAY_PRECISION_OPS
+                        ):
+                            _check_three_way_precision(fn, args, kwargs, op_name)
+                            adjusted_kwargs.update(
+                                assert_equal=False, check_gradient=False
+                            )
+    
+                        # Call the appropriate check method based on device type
+                        exact_stride = op_name not in inductor_skip_exact_stride
+                        # XPU/NPU 有额外 layout 优化，放宽 stride 检查
+                        if exact_stride and GPU_TYPE == "xpu":
+                            exact_stride = op_name not in inductor_skip_exact_stride_xpu
+                        if exact_stride and device_type == "npu":
+                            exact_stride = op_name not in inductor_skip_exact_stride_npu
+                        if device_type in (GPU_TYPE, "npu"):
+                            self.check_model_gpu(
+                                fn,
+                                args,
+                                kwargs,
+                                **adjusted_kwargs,
+                                exact_stride=exact_stride,
+                            )
+                        else:
+                            self.check_model(
+                                fn,
+                                args,
+                                kwargs,
+                                **adjusted_kwargs,
+                                exact_stride=exact_stride,
+                            )
+    
+        except Exception as e:
+            known_failure = False
+            if dtype in inductor_should_fail_with_exception[device_type].get(
+                op_name, set()
+            ):
+                failure = inductor_should_fail_with_exception[device_type][op_name][
+                    dtype
+                ]
+                if failure in str(e):
+                    known_failure = True
+            if not known_failure:
+>               raise e
+
+v2.13.0/inductor_npu/test_torchinductor_opinfo.py:1868: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+v2.13.0/inductor_npu/test_torchinductor_opinfo.py:1828: in test_comprehensive
+    _check_three_way_precision(fn, args, kwargs, op_name)
+v2.13.0/inductor_npu/test_torchinductor_opinfo.py:1473: in _check_three_way_precision
+    (f"fwd[i]", _compare_three_way(a, e, g, f"{op_name} fowrad output[i]"))
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+ind = tensor([[ 9.1794, 31.2622, 13.2584, 23.5679, 18.0969],
+        [51.0402, 50.0344, 35.5485, 22.9803,  6.8126],
+        ... [32.3298, 12.6296, 27.5473, 48.8884, 11.8320],
+        [38.8658, 23.5861, 26.0385, 53.8436, 17.3992]], device='npu:0')
+eag = tensor([[ 9.1794, 31.2622, 13.2584, 23.5679, 18.0969],
+        [51.0402, 50.0344, 35.5485, 22.9804,  6.8126],
+        ... [32.3298, 12.6296, 27.5473, 48.8884, 11.8320],
+        [38.8658, 23.5861, 26.0385, 53.8436, 17.3992]], device='npu:0')
+truth = tensor([[ 9.1794, 31.2622, 13.2584, 23.5679, 18.0969],
+        [51.0402, 50.0344, 35.5485, 22.9803,  6.8126],
+        ..., 11.8320],
+        [38.8658, 23.5861, 26.0385, 53.8436, 17.3992]], dtype=torch.float64,
+       grad_fn=<DivBackward0>)
+label = 'masked.var fowrad output[i]'
+
+    def _compare_three_way(ind, eag, truth, label):
+        err_i = _abs_err_vs_truth(ind, truth)
+        err_e = _abs_err_vs_truth(eag, truth)
+        if err_i.numel() == 0:
+            return 0, 0, 0, 0.0, 0.0
+        win = int((err_i < err_e).sum())
+        tie = int((err_i == err_e).sum())
+        lose = int((err_i > err_e).sum())
+        if lose:
+            worst = (err_i - err_e)[err_i > err_e].max().item()
+>           raise AssertionError(
+                f"[{label}] three-way: inductor worse than eager on {lose} element(s) "
+                f"(win={win}, tie={tie}, total={err_i.numel()}); "
+                f"worst |ind-truth|-|eag-truth| = {worst:.3e}"
+            )
+E           AssertionError: [masked.var fowrad output[i]] three-way: inductor worse than eager on 6 element(s) (win=5, tie=14, total=25); worst |ind-truth|-|eag-truth| = 1.082e-06
+
+v2.13.0/inductor_npu/test_torchinductor_opinfo.py:1422: AssertionError
+
+The above exception was the direct cause of the following exception:
+/usr/local/python3.11.13/lib/python3.11/site-packages/torch/testing/_internal/common_utils.py:3553: in wrapper
+    method(*args, **kwargs)
+/usr/local/python3.11.13/lib/python3.11/site-packages/torch/testing/_internal/common_device_type.py:551: in instantiated_test
+    result = test(self, **param_kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/python3.11.13/lib/python3.11/site-packages/torch/testing/_internal/common_utils.py:1934: in wrapper
+    fn(*args, **kwargs)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = (<inductor_npu.test_torchinductor_opinfo.TestInductorOpInfoPRIVATEUSE1 testMethod=test_comprehensive_masked_var_npu_float32>,)
+kwargs = {'device': 'npu:0', 'dtype': torch.float32, 'op': ReductionOpInfo(name='masked.var', ref=<function reference_masked_st...ht=False, is_factory_function=False, skip_correctness_check_compile_vs_eager=False, has_nondeterministic_output=False)}
+tracked_input = TrackedInput(index=7, val=SampleInput(input=tensor([[[-4.9226,  6.1949,  5.9950,  4.6823,  7.0300],
+         [ 2.2095,...uires_grad=True), args=(), kwargs={'mask': None, 'dim': 1}, broadcasts_input=False, name=''), type_desc='sample input')
+e_tracked = Exception('[masked.var fowrad output[i]] three-way: inductor worse than eager on 6 element(s) (win=5, tie=14, total=25...st_comprehensive_masked_var_npu_float32\n\nThis message can be suppressed by setting PYTORCH_PRINT_REPRO_ON_FAILURE=0')
+
+    @wraps(test)
+    def test_wrapper(*args, **kwargs):
+        try:
+            return test(*args, **kwargs)
+        except unittest.SkipTest as e:
+            raise e
+        except Exception as e:
+            tracked_input = get_tracked_input()
+            if PRINT_REPRO_ON_FAILURE and tracked_input is not None:
+                e_tracked = Exception(
+                    f"{str(e)}\n\nCaused by {tracked_input.type_desc} "
+                    f"at index {tracked_input.index}: "
+                    f"{_serialize_sample(tracked_input.val)}"
+                )
+                e_tracked._tracked_input = tracked_input  # type: ignore[attr]
+>               raise e_tracked from e
+E               Exception: [masked.var fowrad output[i]] three-way: inductor worse than eager on 6 element(s) (win=5, tie=14, total=25); worst |ind-truth|-|eag-truth| = 1.082e-06
+E               
+E               Caused by sample input at index 7: SampleInput(input=Tensor[size=(5, 5, 5), device="npu:0", dtype=torch.float32], args=(), kwargs={'mask': 'None', 'dim': '1'}, broadcasts_input=False, name='')
+E               
+E               To execute this test, run the following from the base repo dir:
+E                   PYTORCH_OPINFO_SAMPLE_INPUT_INDEX=7 python test_torchinductor_opinfo.py TestInductorOpInfoPRIVATEUSE1.test_comprehensive_masked_var_npu_float32
+E               
+E               This message can be suppressed by setting PYTORCH_PRINT_REPRO_ON_FAILURE=0
+
+/usr/local/python3.11.13/lib/python3.11/site-packages/torch/testing/_internal/common_device_type.py:1376: Exception
+----------------------------- Captured stdout call -----------------------------
+[three-way][masked.var] fwd[i]: win=0 tie=1 lose=0 max_err(ind)=4.595e-07 max_err(eager)=4.595e-07;
+[three-way][masked.var] fwd[i]: win=0 tie=1 lose=0 max_err(ind)=1.222e-06 max_err(eager)=1.222e-06;
+[three-way][masked.var] fwd[i]: win=1 tie=0 lose=0 max_err(ind)=7.460e-07 max_err(eager)=1.161e-06;
+[three-way][masked.var] fwd[i]: win=0 tie=1 lose=0 max_err(ind)=1.726e-07 max_err(eager)=1.726e-07;
+[three-way][masked.var] fwd[i]: win=0 tie=1 lose=0 max_err(ind)=5.207e-07 max_err(eager)=5.207e-07;
+[three-way][masked.var] fwd[i]: win=0 tie=1 lose=0 max_err(ind)=5.207e-07 max_err(eager)=5.207e-07;
+[three-way][masked.var] fwd[i]: win=0 tie=1 lose=0 max_err(ind)=1.971e-06 max_err(eager)=1.971e-06;
+----------------------------- Captured stderr call -----------------------------
+W1207 02:29:23.892000 476 site-packages/torch/_inductor/debug.py:545] [0/0] model__0_inference_0 debug trace: /data/q00887602/test_from_community/Community-Use-Case-Testing/torch_compile_debug/run_2026_12_07_02_29_13_652459-pid_476/torchinductor/model__0_inference_0.0
+W1207 02:29:27.528000 476 site-packages/torch/_inductor/debug.py:545] [0/0] model__1_forward_2 debug trace: /data/q00887602/test_from_community/Community-Use-Case-Testing/torch_compile_debug/run_2026_12_07_02_29_13_652459-pid_476/torchinductor/model__1_forward_2.1
+W1207 02:29:32.132000 476 site-packages/torch/_inductor/debug.py:545] [0/0] model__2_inference_4 debug trace: /data/q00887602/test_from_community/Community-Use-Case-Testing/torch_compile_debug/run_2026_12_07_02_29_13_652459-pid_476/torchinductor/model__2_inference_4.2
+W1207 02:29:37.134000 476 site-packages/torch/_inductor/debug.py:545] [0/0] model__3_forward_6 debug trace: /data/q00887602/test_from_community/Community-Use-Case-Testing/torch_compile_debug/run_2026_12_07_02_29_13_652459-pid_476/torchinductor/model__3_forward_6.3
+W1207 02:29:42.892000 476 site-packages/torch/_inductor/debug.py:545] [0/0] model__4_inference_8 debug trace: /data/q00887602/test_from_community/Community-Use-Case-Testing/torch_compile_debug/run_2026_12_07_02_29_13_652459-pid_476/torchinductor/model__4_inference_8.4
+W1207 02:29:48.435000 476 site-packages/torch/_inductor/debug.py:545] [0/0] model__5_forward_10 debug trace: /data/q00887602/test_from_community/Community-Use-Case-Testing/torch_compile_debug/run_2026_12_07_02_29_13_652459-pid_476/torchinductor/model__5_forward_10.5
+W1207 02:29:53.510000 476 site-packages/torch/_inductor/debug.py:545] [0/0] model__6_inference_12 debug trace: /data/q00887602/test_from_community/Community-Use-Case-Testing/torch_compile_debug/run_2026_12_07_02_29_13_652459-pid_476/torchinductor/model__6_inference_12.6
+W1207 02:29:56.208000 476 site-packages/torch/_inductor/debug.py:545] [0/0] model__7_forward_14 debug trace: /data/q00887602/test_from_community/Community-Use-Case-Testing/torch_compile_debug/run_2026_12_07_02_29_13_652459-pid_476/torchinductor/model__7_forward_14.7
+W1207 02:29:58.987000 476 site-packages/torch/_inductor/debug.py:545] [0/0] model__8_inference_16 debug trace: /data/q00887602/test_from_community/Community-Use-Case-Testing/torch_compile_debug/run_2026_12_07_02_29_13_652459-pid_476/torchinductor/model__8_inference_16.8
+W1207 02:30:01.501000 476 site-packages/torch/_inductor/debug.py:545] [0/0] model__9_forward_18 debug trace: /data/q00887602/test_from_community/Community-Use-Case-Testing/torch_compile_debug/run_2026_12_07_02_29_13_652459-pid_476/torchinductor/model__9_forward_18.9
+W1207 02:30:02.214000 476 site-packages/torch/_inductor/debug.py:545] [0/0] model__10_inference_20 debug trace: /data/q00887602/test_from_community/Community-Use-Case-Testing/torch_compile_debug/run_2026_12_07_02_29_13_652459-pid_476/torchinductor/model__10_inference_20.10
+W1207 02:30:02.437000 476 site-packages/torch/_inductor/debug.py:545] [0/0] model__11_forward_22 debug trace: /data/q00887602/test_from_community/Community-Use-Case-Testing/torch_compile_debug/run_2026_12_07_02_29_13_652459-pid_476/torchinductor/model__11_forward_22.11
+W1207 02:30:05.525000 476 site-packages/torch/_inductor/debug.py:545] [0/0] model__12_inference_24 debug trace: /data/q00887602/test_from_community/Community-Use-Case-Testing/torch_compile_debug/run_2026_12_07_02_29_13_652459-pid_476/torchinductor/model__12_inference_24.12
+W1207 02:30:07.751000 476 site-packages/torch/_inductor/debug.py:545] [0/0] model__13_forward_26 debug trace: /data/q00887602/test_from_community/Community-Use-Case-Testing/torch_compile_debug/run_2026_12_07_02_29_13_652459-pid_476/torchinductor/model__13_forward_26.13
+W1207 02:30:10.108000 476 site-packages/torch/_inductor/debug.py:545] [0/0] model__14_inference_28 debug trace: /data/q00887602/test_from_community/Community-Use-Case-Testing/torch_compile_debug/run_2026_12_07_02_29_13_652459-pid_476/torchinductor/model__14_inference_28.14
+------------------------------ Captured log call -------------------------------
+WARNING  torch_npu._inductor.config:split_tiling.py:1016 [] low_dims is null, set(), set()
+WARNING  torch_npu._inductor.config:split_tiling.py:1016 [] low_dims is null, set(), set()
+=============================== warnings summary ===============================
+../../../../usr/local/python3.11.13/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13
+  /usr/local/python3.11.13/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+
+../../../../usr/local/python3.11.13/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35
+  /usr/local/python3.11.13/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+
+../../../../usr/local/python3.11.13/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49
+  /usr/local/python3.11.13/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+
+../../../../usr/local/python3.11.13/lib/python3.11/site-packages/torch/jit/_script.py:365
+  /usr/local/python3.11.13/lib/python3.11/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+../../../../usr/local/python3.11.13/lib/python3.11/site-packages/torch_npu/contrib/transfer_to_npu.py:488
+  /usr/local/python3.11.13/lib/python3.11/site-packages/torch_npu/contrib/transfer_to_npu.py:488: ImportWarning: 
+      *************************************************************************************************************
+      The torch.Tensor.cuda and torch.nn.Module.cuda are replaced with torch.Tensor.npu and torch.nn.Module.npu now..
+      The torch.cuda.DoubleTensor is replaced with torch.npu.FloatTensor cause the double type is not supported now..
+      The backend in torch.distributed.init_process_group set to hccl now..
+      The torch.cuda.* and torch.cuda.amp.* are replaced with torch.npu.* and torch.npu.amp.* now..
+      The device parameters have been replaced with npu in the function below:
+      torch.logspace, torch.randint, torch.hann_window, torch.rand, torch.full_like, torch.ones_like, torch.rand_like, torch.randperm, torch.arange, torch.frombuffer, torch.normal, torch._empty_per_channel_affine_quantized, torch.empty_strided, torch.empty_like, torch.scalar_tensor, torch.tril_indices, torch.bartlett_window, torch.ones, torch.sparse_coo_tensor, torch.randn, torch.kaiser_window, torch.tensor, torch.triu_indices, torch.as_tensor, torch.zeros, torch.randint_like, torch.full, torch.eye, torch._sparse_csr_tensor_unsafe, torch.empty, torch._sparse_coo_tensor_unsafe, torch.blackman_window, torch.zeros_like, torch.range, torch.sparse_csr_tensor, torch.randn_like, torch.from_file, torch._cudnn_init_dropout_state, torch._empty_affine_quantized, torch.linspace, torch.hamming_window, torch.empty_quantized, torch._pin_memory, torch.load, torch.set_default_device, torch.get_device_module, torch.sparse_compressed_tensor, torch.Tensor.new_empty, torch.Tensor.new_empty_strided, torch.Tensor.new_full, torch.Tensor.new_ones, torch.Tensor.new_tensor, torch.Tensor.new_zeros, torch.Tensor.to, torch.Tensor.pin_memory, torch.nn.Module.to, torch.nn.Module.to_empty
+      *************************************************************************************************************
+      
+    warnings.warn(msg, ImportWarning)
+
+../../../../usr/local/python3.11.13/lib/python3.11/site-packages/torch_npu/contrib/transfer_to_npu.py:383
+  /usr/local/python3.11.13/lib/python3.11/site-packages/torch_npu/contrib/transfer_to_npu.py:383: RuntimeWarning: torch.jit.script and torch.jit.script_method will be disabled by transfer_to_npu, which currently does not support them. If you need to enable them, please do not use transfer_to_npu.
+    warnings.warn(msg, RuntimeWarning)
+
+../../../../usr/local/python3.11.13/lib/python3.11/site-packages/torch/testing/_internal/common_utils.py:1999
+  /usr/local/python3.11.13/lib/python3.11/site-packages/torch/testing/_internal/common_utils.py:1999: PytestUnknownMarkWarning: Unknown pytest.mark.serial - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    return pytest.mark.serial(fn)
+
+../../../../usr/local/python3.11.13/lib/python3.11/site-packages/torch_npu/utils/storage.py:61
+  /usr/local/python3.11.13/lib/python3.11/site-packages/torch_npu/utils/storage.py:61: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+    if self.device.type == "npu":
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED v2.13.0/inductor_npu/test_torchinductor_opinfo.py::TestInductorOpInfoPRIVATEUSE1::test_comprehensive_masked_var_npu_float32
+========== 1 failed, 3695 deselected, 8 warnings in 87.85s (0:01:27) ===========

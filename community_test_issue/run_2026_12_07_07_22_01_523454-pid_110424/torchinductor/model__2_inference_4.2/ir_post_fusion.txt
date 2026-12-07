@@ -1,0 +1,307 @@
+op0_op1: FusedSchedulerNode(SchedulerNode,SchedulerNode)
+op0_op1.writes = [MemoryDep('buf0', 0, {}), MemoryDep('buf1', 0, {})]
+op0_op1.unmet_dependencies = []
+op0_op1.met_dependencies = 
+    [   MemoryDep('arg0_1', 0, {}),
+        MemoryDep('arg0_1', 1, {}),
+        MemoryDep('arg0_1', 2, {}),
+        MemoryDep('arg0_1', 3, {}),
+        MemoryDep('arg0_1', 4, {}),
+        MemoryDep('arg1_1', 0, {}),
+        MemoryDep('arg1_1', 1, {}),
+        MemoryDep('arg1_1', 2, {}),
+        MemoryDep('arg1_1', 3, {}),
+        MemoryDep('arg1_1', 4, {}),
+        MemoryDep('arg2_1', 0, {}),
+        MemoryDep('arg2_1', 1, {}),
+        MemoryDep('arg2_1', 2, {}),
+        MemoryDep('arg2_1', 3, {}),
+        MemoryDep('arg2_1', 4, {})]
+op0_op1.min_input_distance = 0
+op0_op1.max_input_distance = 1
+op0_op1.outputs = [
+    buf0: ComputedBuffer
+    buf0.layout = FixedLayout('npu:0', torch.float32, size=[], stride=[])
+    buf0.users = [NodeUser(node=SchedulerNode(name='op1'), can_inplace=True, is_weak=False)]
+    buf1: ComputedBuffer
+    buf1.layout = FixedLayout('npu:0', torch.float32, size=[], stride=[])
+    buf1.users = [NodeUser(node=OUTPUT, can_inplace=False, is_weak=False)]
+]
+op0_op1.snodes[0] =
+op0: SchedulerNode(ComputedBuffer)
+op0.writes = [MemoryDep('buf0', 0, {})]
+op0.unmet_dependencies = []
+op0.met_dependencies = 
+    [   MemoryDep('arg0_1', 0, {}),
+        MemoryDep('arg0_1', 1, {}),
+        MemoryDep('arg0_1', 2, {}),
+        MemoryDep('arg0_1', 3, {}),
+        MemoryDep('arg0_1', 4, {}),
+        MemoryDep('arg1_1', 0, {}),
+        MemoryDep('arg1_1', 1, {}),
+        MemoryDep('arg1_1', 2, {}),
+        MemoryDep('arg1_1', 3, {}),
+        MemoryDep('arg1_1', 4, {}),
+        MemoryDep('arg2_1', 0, {}),
+        MemoryDep('arg2_1', 1, {}),
+        MemoryDep('arg2_1', 2, {}),
+        MemoryDep('arg2_1', 3, {}),
+        MemoryDep('arg2_1', 4, {})]
+op0.min_input_distance = 0
+op0.max_input_distance = 0
+op0.outputs = [
+    buf0: ComputedBuffer
+    buf0.layout = FixedLayout('npu:0', torch.float32, size=[], stride=[])
+    buf0.users = [NodeUser(node=SchedulerNode(name='op1'), can_inplace=True, is_weak=False)]
+]
+op0.group.device = npu:0
+op0.group.iteration = (1, 1)
+op0.sizes = ((), ())
+arg1_1_layout = FixedLayout('npu:0', torch.float32, size=[5], stride=[1])
+arg0_1_layout = FixedLayout('npu:0', torch.float32, size=[5], stride=[1])
+arg2_1_layout = FixedLayout('npu:0', torch.float32, size=[5], stride=[1])
+arg1_1_layout = FixedLayout('npu:0', torch.float32, size=[5], stride=[1])
+arg0_1_layout = FixedLayout('npu:0', torch.float32, size=[5], stride=[1])
+arg2_1_layout = FixedLayout('npu:0', torch.float32, size=[5], stride=[1])
+arg1_1_layout = FixedLayout('npu:0', torch.float32, size=[5], stride=[1])
+arg0_1_layout = FixedLayout('npu:0', torch.float32, size=[5], stride=[1])
+arg2_1_layout = FixedLayout('npu:0', torch.float32, size=[5], stride=[1])
+arg1_1_layout = FixedLayout('npu:0', torch.float32, size=[5], stride=[1])
+arg0_1_layout = FixedLayout('npu:0', torch.float32, size=[5], stride=[1])
+arg2_1_layout = FixedLayout('npu:0', torch.float32, size=[5], stride=[1])
+arg1_1_layout = FixedLayout('npu:0', torch.float32, size=[5], stride=[1])
+arg0_1_layout = FixedLayout('npu:0', torch.float32, size=[5], stride=[1])
+arg2_1_layout = FixedLayout('npu:0', torch.float32, size=[5], stride=[1])
+buf0_layout = FixedLayout('npu:0', torch.float32, size=[], stride=[])
+class op0_loop_body:
+    var_ranges = {}
+    index0 = 0
+    index1 = 1
+    index2 = 2
+    index3 = 3
+    index4 = 4
+    def body(self, ops):
+        get_index = self.get_index('index0')
+        load = ops.load('arg1_1', get_index)
+        get_index_1 = self.get_index('index0')
+        load_1 = ops.load('arg0_1', get_index_1)
+        constant = ops.constant(0.0, torch.float32)
+        minimum = ops.minimum(constant, load_1)
+        get_index_2 = self.get_index('index0')
+        load_2 = ops.load('arg0_1', get_index_2)
+        abs_1 = ops.abs(load_2)
+        neg = ops.neg(abs_1)
+        exp = ops.exp(neg)
+        log1p = ops.log1p(exp)
+        sub = ops.sub(minimum, log1p)
+        mul = ops.mul(load, sub)
+        get_index_3 = self.get_index('index0')
+        load_3 = ops.load('arg1_1', get_index_3)
+        constant_1 = ops.constant(1.0, torch.float32)
+        sub_1 = ops.sub(constant_1, load_3)
+        get_index_4 = self.get_index('index0')
+        load_4 = ops.load('arg0_1', get_index_4)
+        neg_1 = ops.neg(load_4)
+        constant_2 = ops.constant(0.0, torch.float32)
+        minimum_1 = ops.minimum(constant_2, neg_1)
+        get_index_5 = self.get_index('index0')
+        load_5 = ops.load('arg0_1', get_index_5)
+        neg_2 = ops.neg(load_5)
+        abs_2 = ops.abs(neg_2)
+        neg_3 = ops.neg(abs_2)
+        exp_1 = ops.exp(neg_3)
+        log1p_1 = ops.log1p(exp_1)
+        sub_2 = ops.sub(minimum_1, log1p_1)
+        mul_1 = ops.mul(sub_1, sub_2)
+        add = ops.add(mul, mul_1)
+        neg_4 = ops.neg(add)
+        get_index_6 = self.get_index('index0')
+        load_6 = ops.load('arg2_1', get_index_6)
+        mul_2 = ops.mul(neg_4, load_6)
+        get_index_7 = self.get_index('index1')
+        load_7 = ops.load('arg1_1', get_index_7)
+        get_index_8 = self.get_index('index1')
+        load_8 = ops.load('arg0_1', get_index_8)
+        constant_3 = ops.constant(0.0, torch.float32)
+        minimum_2 = ops.minimum(constant_3, load_8)
+        get_index_9 = self.get_index('index1')
+        load_9 = ops.load('arg0_1', get_index_9)
+        abs_3 = ops.abs(load_9)
+        neg_5 = ops.neg(abs_3)
+        exp_2 = ops.exp(neg_5)
+        log1p_2 = ops.log1p(exp_2)
+        sub_3 = ops.sub(minimum_2, log1p_2)
+        mul_3 = ops.mul(load_7, sub_3)
+        get_index_10 = self.get_index('index1')
+        load_10 = ops.load('arg1_1', get_index_10)
+        constant_4 = ops.constant(1.0, torch.float32)
+        sub_4 = ops.sub(constant_4, load_10)
+        get_index_11 = self.get_index('index1')
+        load_11 = ops.load('arg0_1', get_index_11)
+        neg_6 = ops.neg(load_11)
+        constant_5 = ops.constant(0.0, torch.float32)
+        minimum_3 = ops.minimum(constant_5, neg_6)
+        get_index_12 = self.get_index('index1')
+        load_12 = ops.load('arg0_1', get_index_12)
+        neg_7 = ops.neg(load_12)
+        abs_4 = ops.abs(neg_7)
+        neg_8 = ops.neg(abs_4)
+        exp_3 = ops.exp(neg_8)
+        log1p_3 = ops.log1p(exp_3)
+        sub_5 = ops.sub(minimum_3, log1p_3)
+        mul_4 = ops.mul(sub_4, sub_5)
+        add_1 = ops.add(mul_3, mul_4)
+        neg_9 = ops.neg(add_1)
+        get_index_13 = self.get_index('index1')
+        load_13 = ops.load('arg2_1', get_index_13)
+        mul_5 = ops.mul(neg_9, load_13)
+        add_2 = ops.add(mul_2, mul_5)
+        get_index_14 = self.get_index('index2')
+        load_14 = ops.load('arg1_1', get_index_14)
+        get_index_15 = self.get_index('index2')
+        load_15 = ops.load('arg0_1', get_index_15)
+        constant_6 = ops.constant(0.0, torch.float32)
+        minimum_4 = ops.minimum(constant_6, load_15)
+        get_index_16 = self.get_index('index2')
+        load_16 = ops.load('arg0_1', get_index_16)
+        abs_5 = ops.abs(load_16)
+        neg_10 = ops.neg(abs_5)
+        exp_4 = ops.exp(neg_10)
+        log1p_4 = ops.log1p(exp_4)
+        sub_6 = ops.sub(minimum_4, log1p_4)
+        mul_6 = ops.mul(load_14, sub_6)
+        get_index_17 = self.get_index('index2')
+        load_17 = ops.load('arg1_1', get_index_17)
+        constant_7 = ops.constant(1.0, torch.float32)
+        sub_7 = ops.sub(constant_7, load_17)
+        get_index_18 = self.get_index('index2')
+        load_18 = ops.load('arg0_1', get_index_18)
+        neg_11 = ops.neg(load_18)
+        constant_8 = ops.constant(0.0, torch.float32)
+        minimum_5 = ops.minimum(constant_8, neg_11)
+        get_index_19 = self.get_index('index2')
+        load_19 = ops.load('arg0_1', get_index_19)
+        neg_12 = ops.neg(load_19)
+        abs_6 = ops.abs(neg_12)
+        neg_13 = ops.neg(abs_6)
+        exp_5 = ops.exp(neg_13)
+        log1p_5 = ops.log1p(exp_5)
+        sub_8 = ops.sub(minimum_5, log1p_5)
+        mul_7 = ops.mul(sub_7, sub_8)
+        add_3 = ops.add(mul_6, mul_7)
+        neg_14 = ops.neg(add_3)
+        get_index_20 = self.get_index('index2')
+        load_20 = ops.load('arg2_1', get_index_20)
+        mul_8 = ops.mul(neg_14, load_20)
+        add_4 = ops.add(add_2, mul_8)
+        get_index_21 = self.get_index('index3')
+        load_21 = ops.load('arg1_1', get_index_21)
+        get_index_22 = self.get_index('index3')
+        load_22 = ops.load('arg0_1', get_index_22)
+        constant_9 = ops.constant(0.0, torch.float32)
+        minimum_6 = ops.minimum(constant_9, load_22)
+        get_index_23 = self.get_index('index3')
+        load_23 = ops.load('arg0_1', get_index_23)
+        abs_7 = ops.abs(load_23)
+        neg_15 = ops.neg(abs_7)
+        exp_6 = ops.exp(neg_15)
+        log1p_6 = ops.log1p(exp_6)
+        sub_9 = ops.sub(minimum_6, log1p_6)
+        mul_9 = ops.mul(load_21, sub_9)
+        get_index_24 = self.get_index('index3')
+        load_24 = ops.load('arg1_1', get_index_24)
+        constant_10 = ops.constant(1.0, torch.float32)
+        sub_10 = ops.sub(constant_10, load_24)
+        get_index_25 = self.get_index('index3')
+        load_25 = ops.load('arg0_1', get_index_25)
+        neg_16 = ops.neg(load_25)
+        constant_11 = ops.constant(0.0, torch.float32)
+        minimum_7 = ops.minimum(constant_11, neg_16)
+        get_index_26 = self.get_index('index3')
+        load_26 = ops.load('arg0_1', get_index_26)
+        neg_17 = ops.neg(load_26)
+        abs_8 = ops.abs(neg_17)
+        neg_18 = ops.neg(abs_8)
+        exp_7 = ops.exp(neg_18)
+        log1p_7 = ops.log1p(exp_7)
+        sub_11 = ops.sub(minimum_7, log1p_7)
+        mul_10 = ops.mul(sub_10, sub_11)
+        add_5 = ops.add(mul_9, mul_10)
+        neg_19 = ops.neg(add_5)
+        get_index_27 = self.get_index('index3')
+        load_27 = ops.load('arg2_1', get_index_27)
+        mul_11 = ops.mul(neg_19, load_27)
+        add_6 = ops.add(add_4, mul_11)
+        get_index_28 = self.get_index('index4')
+        load_28 = ops.load('arg1_1', get_index_28)
+        get_index_29 = self.get_index('index4')
+        load_29 = ops.load('arg0_1', get_index_29)
+        constant_12 = ops.constant(0.0, torch.float32)
+        minimum_8 = ops.minimum(constant_12, load_29)
+        get_index_30 = self.get_index('index4')
+        load_30 = ops.load('arg0_1', get_index_30)
+        abs_9 = ops.abs(load_30)
+        neg_20 = ops.neg(abs_9)
+        exp_8 = ops.exp(neg_20)
+        log1p_8 = ops.log1p(exp_8)
+        sub_12 = ops.sub(minimum_8, log1p_8)
+        mul_12 = ops.mul(load_28, sub_12)
+        get_index_31 = self.get_index('index4')
+        load_31 = ops.load('arg1_1', get_index_31)
+        constant_13 = ops.constant(1.0, torch.float32)
+        sub_13 = ops.sub(constant_13, load_31)
+        get_index_32 = self.get_index('index4')
+        load_32 = ops.load('arg0_1', get_index_32)
+        neg_21 = ops.neg(load_32)
+        constant_14 = ops.constant(0.0, torch.float32)
+        minimum_9 = ops.minimum(constant_14, neg_21)
+        get_index_33 = self.get_index('index4')
+        load_33 = ops.load('arg0_1', get_index_33)
+        neg_22 = ops.neg(load_33)
+        abs_10 = ops.abs(neg_22)
+        neg_23 = ops.neg(abs_10)
+        exp_9 = ops.exp(neg_23)
+        log1p_9 = ops.log1p(exp_9)
+        sub_14 = ops.sub(minimum_9, log1p_9)
+        mul_13 = ops.mul(sub_13, sub_14)
+        add_7 = ops.add(mul_12, mul_13)
+        neg_24 = ops.neg(add_7)
+        get_index_34 = self.get_index('index4')
+        load_34 = ops.load('arg2_1', get_index_34)
+        mul_14 = ops.mul(neg_24, load_34)
+        add_8 = ops.add(add_6, mul_14)
+        get_index_35 = self.get_index('index0')
+        store = ops.store('buf0', get_index_35, add_8, None)
+        return store
+op0_op1.snodes[1] =
+op1: SchedulerNode(ComputedBuffer)
+op1.writes = [MemoryDep('buf1', 0, {})]
+op1.unmet_dependencies = [MemoryDep('buf0', 0, {})]
+op1.met_dependencies = []
+op1.min_input_distance = 1
+op1.max_input_distance = 1
+op1.outputs = [
+    buf1: ComputedBuffer
+    buf1.layout = FixedLayout('npu:0', torch.float32, size=[], stride=[])
+    buf1.users = [NodeUser(node=OUTPUT, can_inplace=False, is_weak=False)]
+]
+op1.group.device = npu:0
+op1.group.iteration = (1, 1)
+op1.sizes = ((), ())
+buf0_layout = FixedLayout('npu:0', torch.float32, size=[], stride=[])
+buf1_layout = FixedLayout('npu:0', torch.float32, size=[], stride=[])
+class op1_loop_body:
+    var_ranges = {}
+    index0 = 0
+    def body(self, ops):
+        get_index = self.get_index('index0')
+        load = ops.load('buf0', get_index)
+        constant = ops.constant(0.2, torch.float32)
+        mul = ops.mul(load, constant)
+        constant_1 = ops.constant(1.0, torch.float32)
+        truediv = ops.truediv(mul, constant_1)
+        get_index_1 = self.get_index('index0')
+        store = ops.store('buf1', get_index_1, truediv, None)
+        return store
+
+

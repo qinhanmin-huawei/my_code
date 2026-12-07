@@ -1,0 +1,11 @@
+R_DEF: Internal format may change without notice
+local
+color bg
+color ic_launcher_background
+drawable ic_launcher_background
+drawable ic_launcher_foreground
+id clockView
+layout activity_main
+mipmap ic_launcher
+string app_name
+style Theme.AnalogClock

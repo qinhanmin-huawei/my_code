@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 表盘 -->
+    <path
+        android:fillColor="#FDFBF5"
+        android:pathData="M54,24 A30,30 0 1 1 54,84 A30,30 0 1 1 54,24 Z" />
+
+    <!-- 表圈 -->
+    <path
+        android:pathData="M54,24 A30,30 0 1 1 54,84 A30,30 0 1 1 54,24 Z"
+        android:strokeColor="#23262B"
+        android:strokeWidth="4" />
+
+    <!-- 刻度：12 / 3 / 6 / 9 -->
+    <path
+        android:pathData="M54,28 h0"
+        android:strokeColor="#1B1E24"
+        android:strokeWidth="3" />
+    <path
+        android:pathData="M54,34 L54,29"
+        android:strokeColor="#1B1E24"
+        android:strokeWidth="3" />
+    <path
+        android:pathData="M74,54 L79,54"
+        android:strokeColor="#1B1E24"
+        android:strokeWidth="3" />
+    <path
+        android:pathData="M54,74 L54,79"
+        android:strokeColor="#1B1E24"
+        android:strokeWidth="3" />
+    <path
+        android:pathData="M34,54 L29,54"
+        android:strokeColor="#1B1E24"
+        android:strokeWidth="3" />
+
+    <!-- 时针 -->
+    <path
+        android:fillColor="#1B1E24"
+        android:pathData="M52,56 L52,39 L56,39 L56,56 Z" />
+
+    <!-- 分针 -->
+    <path
+        android:fillColor="#1B1E24"
+        android:pathData="M52,52 L72,52 L72,56 L52,56 Z" />
+
+    <!-- 秒针 -->
+    <path
+        android:pathData="M54,66 L54,35"
+        android:strokeColor="#E53935"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round" />
+
+    <!-- 中心轴 -->
+    <path
+        android:fillColor="#1B1E24"
+        android:pathData="M54,50 A4,4 0 1 1 54,58 A4,4 0 1 1 54,50 Z" />
+    <path
+        android:fillColor="#E53935"
+        android:pathData="M54,52.5 A1.5,1.5 0 1 1 54,55.5 A1.5,1.5 0 1 1 54,52.5 Z" />
+</vector>

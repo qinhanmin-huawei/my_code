@@ -1,0 +1,9 @@
+com.example.analogclock:style/Theme.AnalogClock = 0x7f070000
+com.example.analogclock:string/app_name = 0x7f060000
+com.example.analogclock:mipmap/ic_launcher = 0x7f050000
+com.example.analogclock:layout/activity_main = 0x7f040000
+com.example.analogclock:id/clockView = 0x7f030000
+com.example.analogclock:drawable/ic_launcher_background = 0x7f020000
+com.example.analogclock:color/ic_launcher_background = 0x7f010001
+com.example.analogclock:drawable/ic_launcher_foreground = 0x7f020001
+com.example.analogclock:color/bg = 0x7f010000

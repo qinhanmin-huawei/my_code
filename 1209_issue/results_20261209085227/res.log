@@ -1,0 +1,427 @@
+============================= test session starts ==============================
+platform linux -- Python 3.11.13, pytest-8.4.2, pluggy-1.6.0 -- /usr/local/python3.11.13/bin/python3.11
+cachedir: .pytest_cache
+hypothesis profile 'default' -> database=DirectoryBasedExampleDatabase('/data/q00887602/TritonAutomation/.hypothesis/examples')
+rootdir: /data/q00887602/TritonAutomation
+plugins: hypothesis-6.70.1, anyio-4.10.0
+collecting ... collected 18 items
+
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape0_dtype_bfloat16 PASSED [  5%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape0_dtype_float16 PASSED [ 11%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape0_dtype_float32 PASSED [ 16%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape1_dtype_bfloat16 PASSED [ 22%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape1_dtype_float16 PASSED [ 27%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape1_dtype_float32 PASSED [ 33%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape2_dtype_bfloat16 PASSED [ 38%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape2_dtype_float16 PASSED [ 44%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape2_dtype_float32 PASSED [ 50%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape3_dtype_bfloat16 PASSED [ 55%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape3_dtype_float16 FAILED [ 61%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape3_dtype_float32 PASSED [ 66%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape4_dtype_bfloat16 PASSED [ 72%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape4_dtype_float16 PASSED [ 77%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape4_dtype_float32 PASSED [ 83%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape5_dtype_bfloat16 PASSED [ 88%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape5_dtype_float16 PASSED [ 94%]
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape5_dtype_float32 PASSED [100%]
+
+=================================== FAILURES ===================================
+______________ TestAtenAddmv.test_aten_addmv_shape3_dtype_float16 ______________
+
+self = <test_aten_addmv.TestAtenAddmv testMethod=test_aten_addmv_shape3_dtype_float16>
+eager_result = tensor([inf, -inf, -inf,  ..., inf, -inf, -inf], device='npu:0',
+       dtype=torch.float16)
+inductor_result = tensor([inf, -inf, -inf,  ..., inf, -inf, -inf], device='npu:0',
+       dtype=torch.float16)
+dtype = 'float16', equal_nan = True
+
+    def accuracy_validate(self, eager_result, inductor_result, dtype, equal_nan=True):
+        if not self.param_dtype:
+            self.param_dtype = dtype
+        if dtype == "float64":
+            self.rtol, self.atol = 1e-8, 1e-10
+        elif dtype == "float32":
+            self.rtol, self.atol = 1e-5, 1e-5
+        elif dtype == "float16":
+            self.rtol, self.atol = 1e-3, 1e-3
+        elif dtype == "bfloat16":
+            self.rtol, self.atol = 5e-3, 5e-3
+        elif dtype == "int8" or dtype == "uint8":
+            self.rtol, self.atol = 1e-2, 1e-3
+        else:
+            self.rtol, self.atol = 0, 0
+        try:
+            if dtype == "bool":
+    
+                def not_bool(x):
+                    if isinstance(x, torch.Tensor):
+                        return ~x
+                    elif isinstance(x, list) or isinstance(x, tuple):
+                        return [not_bool(item) for item in x]
+                    else:
+                        return x
+    
+                torch.testing.assert_close(
+                    not_bool(eager_result),
+                    not_bool(inductor_result),
+                    rtol=self.rtol,
+                    atol=self.atol,
+                    equal_nan=equal_nan,
+                )
+            else:
+>               torch.testing.assert_close(
+                    eager_result,
+                    inductor_result,
+                    rtol=self.rtol,
+                    atol=self.atol,
+                    equal_nan=equal_nan,
+                )
+E               AssertionError: Tensor-likes are not close!
+E               
+E               Mismatched elements: 2 / 21845 (0.0%)
+E               Greatest absolute difference: inf at index (4874,) (up to 0.001 allowed)
+E               Greatest relative difference: inf at index (4874,) (up to 0.001 allowed)
+
+testcase/inductorfeaturecases/01_Aten_OP/testutils.py:940: AssertionError
+
+The above exception was the direct cause of the following exception:
+
+self = <test_aten_addmv.TestAtenAddmv testMethod=test_aten_addmv_shape3_dtype_float16>
+eager_result = tensor([inf, -inf, -inf,  ..., inf, -inf, -inf], device='npu:0',
+       dtype=torch.float16)
+inductor_result = tensor([inf, -inf, -inf,  ..., inf, -inf, -inf], device='npu:0',
+       dtype=torch.float16)
+dtype = 'float16'
+func = <function TestAtenAddmv.test_aten_addmv.<locals>.op_calc at 0x7fbf91e068e0>
+args = (tensor([-3232.0000,  1137.0000, -1020.5000,  ..., -2002.0000,   548.5000,
+         1768.0000], device='npu:0', dtype=...npu:0', dtype=torch.float16), tensor([ -324.7500,  3616.0000, -2108.0000], device='npu:0',
+       dtype=torch.float16))
+args_cpu = (tensor([-3232.0000,  1137.0000, -1020.5000,  ..., -2002.0000,   548.5000,
+         1768.0000], dtype=torch.float16), ...    [  615., -1647.,  2074.]], dtype=torch.float16), tensor([ -324.7500,  3616.0000, -2108.0000], dtype=torch.float16))
+cpu_result = tensor([inf, -inf, -inf,  ..., inf, -inf, -inf], dtype=torch.float16)
+
+    def compare_with_cpu(self, eager_result, inductor_result, dtype, func, *args):
+        try:
+>           self.accuracy_validate(eager_result, inductor_result, dtype)
+
+testcase/inductorfeaturecases/01_Aten_OP/testutils.py:996: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_aten_addmv.TestAtenAddmv testMethod=test_aten_addmv_shape3_dtype_float16>
+eager_result = tensor([inf, -inf, -inf,  ..., inf, -inf, -inf], device='npu:0',
+       dtype=torch.float16)
+inductor_result = tensor([inf, -inf, -inf,  ..., inf, -inf, -inf], device='npu:0',
+       dtype=torch.float16)
+dtype = 'float16', equal_nan = True
+
+    def accuracy_validate(self, eager_result, inductor_result, dtype, equal_nan=True):
+        if not self.param_dtype:
+            self.param_dtype = dtype
+        if dtype == "float64":
+            self.rtol, self.atol = 1e-8, 1e-10
+        elif dtype == "float32":
+            self.rtol, self.atol = 1e-5, 1e-5
+        elif dtype == "float16":
+            self.rtol, self.atol = 1e-3, 1e-3
+        elif dtype == "bfloat16":
+            self.rtol, self.atol = 5e-3, 5e-3
+        elif dtype == "int8" or dtype == "uint8":
+            self.rtol, self.atol = 1e-2, 1e-3
+        else:
+            self.rtol, self.atol = 0, 0
+        try:
+            if dtype == "bool":
+    
+                def not_bool(x):
+                    if isinstance(x, torch.Tensor):
+                        return ~x
+                    elif isinstance(x, list) or isinstance(x, tuple):
+                        return [not_bool(item) for item in x]
+                    else:
+                        return x
+    
+                torch.testing.assert_close(
+                    not_bool(eager_result),
+                    not_bool(inductor_result),
+                    rtol=self.rtol,
+                    atol=self.atol,
+                    equal_nan=equal_nan,
+                )
+            else:
+                torch.testing.assert_close(
+                    eager_result,
+                    inductor_result,
+                    rtol=self.rtol,
+                    atol=self.atol,
+                    equal_nan=equal_nan,
+                )
+        except Exception as e:
+            print(
+                f"======================{self.compare_target}和compile精度不通过:{self.id}=============================="
+            )
+            print(e)
+            print(
+                f"==================================================================================="
+            )
+>           raise AssertionError(
+                f"inductor vs {self.compare_target} Precision verification failed: {e}"
+            ) from e
+E           AssertionError: inductor vs eager Precision verification failed: Tensor-likes are not close!
+E           
+E           Mismatched elements: 2 / 21845 (0.0%)
+E           Greatest absolute difference: inf at index (4874,) (up to 0.001 allowed)
+E           Greatest relative difference: inf at index (4874,) (up to 0.001 allowed)
+
+testcase/inductorfeaturecases/01_Aten_OP/testutils.py:955: AssertionError
+
+During handling of the above exception, another exception occurred:
+
+self = <test_aten_addmv.TestAtenAddmv testMethod=test_aten_addmv_shape3_dtype_float16>
+eager_result = tensor([inf, -inf, -inf,  ..., inf, -inf, -inf], device='npu:0',
+       dtype=torch.float16)
+inductor_result = tensor([inf, -inf, -inf,  ..., inf, -inf, -inf], device='npu:0',
+       dtype=torch.float16)
+dtype = 'float16'
+func = <function TestAtenAddmv.test_aten_addmv.<locals>.op_calc at 0x7fbf91e068e0>
+args = (tensor([-3232.0000,  1137.0000, -1020.5000,  ..., -2002.0000,   548.5000,
+         1768.0000], device='npu:0', dtype=...npu:0', dtype=torch.float16), tensor([ -324.7500,  3616.0000, -2108.0000], device='npu:0',
+       dtype=torch.float16))
+args_cpu = (tensor([-3232.0000,  1137.0000, -1020.5000,  ..., -2002.0000,   548.5000,
+         1768.0000], dtype=torch.float16), ...    [  615., -1647.,  2074.]], dtype=torch.float16), tensor([ -324.7500,  3616.0000, -2108.0000], dtype=torch.float16))
+cpu_result = tensor([inf, -inf, -inf,  ..., inf, -inf, -inf], dtype=torch.float16)
+
+    def compare_with_cpu(self, eager_result, inductor_result, dtype, func, *args):
+        try:
+            self.accuracy_validate(eager_result, inductor_result, dtype)
+        except AssertionError:
+            print("compare with cpu")
+            try:
+                args_cpu = self.move_tensors_to_cpu(args)
+                cpu_result = func(*args_cpu)
+                print(f"cpu_result: {cpu_result}")
+                try:
+                    print(f"inductor vs cpu")
+                    torch.testing.assert_close(
+                        cpu_result,
+                        self.move_tensors_to_cpu(inductor_result),
+                        rtol=self.rtol,
+                        atol=self.atol,
+                        equal_nan=True,
+                    )
+                except AssertionError as e:
+                    print(f"inductor vs cpu failed: {e}")
+                try:
+                    print(f"eager vs cpu")
+                    torch.testing.assert_close(
+                        cpu_result,
+                        self.move_tensors_to_cpu(eager_result),
+                        rtol=self.rtol,
+                        atol=self.atol,
+                        equal_nan=True,
+                    )
+                except AssertionError as e:
+                    print(f"eager vs cpu failed: {e}")
+    
+                if dtype == "bool":
+                    raise AssertionError(f"bool dtype not supported")
+>               self.compare_with_cpu_diff(
+                    self.move_tensors_to_cpu(eager_result),
+                    self.move_tensors_to_cpu(inductor_result),
+                    cpu_result,
+                )
+
+testcase/inductorfeaturecases/01_Aten_OP/testutils.py:1028: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+testcase/inductorfeaturecases/01_Aten_OP/testutils.py:987: in compare_with_cpu_diff
+    self.assertLessEqual(inductor_cpu_diff, eager_cpu_diff)
+E   AssertionError: nan not less than or equal to nan
+
+The above exception was the direct cause of the following exception:
+
+self = <test_aten_addmv.TestAtenAddmv testMethod=test_aten_addmv_shape3_dtype_float16>
+shape = (21845, 3), dtype = 'float16'
+
+    @parametrize(
+        "shape",
+        [shape for shape in TestUtils._pointwise_demo_shapes_2 if len(shape) == 2],
+    )
+    @parametrize("dtype", TestUtils._test_floats_dtypes)
+    def test_aten_addmv(self, shape, dtype):
+        n, m = shape
+        # addmv 为 GEMV 类矩阵运算，启用 max_autotune 编译分支
+        self.isMmType = True
+    
+        def op_calc(input_tensor, mat, vec):
+            result = torch.ops.aten.addmv(
+                input_tensor,
+                mat,
+                vec,
+            )
+            return result
+    
+        def op_calc_1(input_tensor, mat, vec):
+            result = torch.ops.aten.addmv(
+                input_tensor,
+                mat,
+                vec,
+            )
+            return result + result
+    
+        input_tensor = self._generate_tensor((n,), dtype)
+        mat = self._generate_tensor((n, m), dtype)
+        vec = self._generate_tensor((m,), dtype)
+>       self.execute_inductor_test(
+            shape,
+            dtype,
+            op_calc,
+            op_calc_1,
+            input_tensor,
+            mat,
+            vec,
+        )
+
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py:44: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+testcase/inductorfeaturecases/01_Aten_OP/testutils.py:670: in execute_inductor_test
+    self.compare_with_cpu(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <test_aten_addmv.TestAtenAddmv testMethod=test_aten_addmv_shape3_dtype_float16>
+eager_result = tensor([inf, -inf, -inf,  ..., inf, -inf, -inf], device='npu:0',
+       dtype=torch.float16)
+inductor_result = tensor([inf, -inf, -inf,  ..., inf, -inf, -inf], device='npu:0',
+       dtype=torch.float16)
+dtype = 'float16'
+func = <function TestAtenAddmv.test_aten_addmv.<locals>.op_calc at 0x7fbf91e068e0>
+args = (tensor([-3232.0000,  1137.0000, -1020.5000,  ..., -2002.0000,   548.5000,
+         1768.0000], device='npu:0', dtype=...npu:0', dtype=torch.float16), tensor([ -324.7500,  3616.0000, -2108.0000], device='npu:0',
+       dtype=torch.float16))
+args_cpu = (tensor([-3232.0000,  1137.0000, -1020.5000,  ..., -2002.0000,   548.5000,
+         1768.0000], dtype=torch.float16), ...    [  615., -1647.,  2074.]], dtype=torch.float16), tensor([ -324.7500,  3616.0000, -2108.0000], dtype=torch.float16))
+cpu_result = tensor([inf, -inf, -inf,  ..., inf, -inf, -inf], dtype=torch.float16)
+
+    def compare_with_cpu(self, eager_result, inductor_result, dtype, func, *args):
+        try:
+            self.accuracy_validate(eager_result, inductor_result, dtype)
+        except AssertionError:
+            print("compare with cpu")
+            try:
+                args_cpu = self.move_tensors_to_cpu(args)
+                cpu_result = func(*args_cpu)
+                print(f"cpu_result: {cpu_result}")
+                try:
+                    print(f"inductor vs cpu")
+                    torch.testing.assert_close(
+                        cpu_result,
+                        self.move_tensors_to_cpu(inductor_result),
+                        rtol=self.rtol,
+                        atol=self.atol,
+                        equal_nan=True,
+                    )
+                except AssertionError as e:
+                    print(f"inductor vs cpu failed: {e}")
+                try:
+                    print(f"eager vs cpu")
+                    torch.testing.assert_close(
+                        cpu_result,
+                        self.move_tensors_to_cpu(eager_result),
+                        rtol=self.rtol,
+                        atol=self.atol,
+                        equal_nan=True,
+                    )
+                except AssertionError as e:
+                    print(f"eager vs cpu failed: {e}")
+    
+                if dtype == "bool":
+                    raise AssertionError(f"bool dtype not supported")
+                self.compare_with_cpu_diff(
+                    self.move_tensors_to_cpu(eager_result),
+                    self.move_tensors_to_cpu(inductor_result),
+                    cpu_result,
+                )
+            except AssertionError as e:
+                self.error_message = f"Precision verification failed"
+>               raise AssertionError(
+                    f"GPU-CPU NPU-CPU Precision verification failed: {e}"
+                ) from e
+E               AssertionError: GPU-CPU NPU-CPU Precision verification failed: nan not less than or equal to nan
+E               
+E               To execute this test, run the following from the base repo dir:
+E                   python test_aten_addmv.py TestAtenAddmv.test_aten_addmv_shape3_dtype_float16
+E               
+E               This message can be suppressed by setting PYTORCH_PRINT_REPRO_ON_FAILURE=0
+
+testcase/inductorfeaturecases/01_Aten_OP/testutils.py:1035: AssertionError
+----------------------------- Captured stdout call -----------------------------
+2026-12-09 08:56:18.489[INFO][testutils:388]=-=-=-=-=-=-=-=-=-= TestCase_ID test_aten_addmv.TestAtenAddmv.test_aten_addmv_shape3_dtype_float16  =-=-=-=-=-=-=-=-=-=
+2026-12-09 08:56:18.493[INFO][testutils:538]eager_func success
+2026-12-09 08:56:18.494[INFO][testutils:552]inductor_func_compile success
+2026-12-09 08:56:30.740[INFO][testutils:558]inductor_func_success
+2026-12-09 08:56:30.740[INFO][testutils:878]output_codes files: ['/data/q00887602/TritonAutomation/result_log/torchinductor/model__10_inference_10.10/output_code.py']
+triton.jit found in line 88
+std_result: tensor([inf, -inf, -inf,  ..., inf, -inf, -inf], device='npu:0',
+       dtype=torch.float16)
+inductor_result: tensor([inf, -inf, -inf,  ..., inf, -inf, -inf], device='npu:0',
+       dtype=torch.float16)
+xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+======================eager和compile精度不通过:<bound method TestCase.id of <test_aten_addmv.TestAtenAddmv testMethod=test_aten_addmv_shape3_dtype_float16>>==============================
+Tensor-likes are not close!
+
+Mismatched elements: 2 / 21845 (0.0%)
+Greatest absolute difference: inf at index (4874,) (up to 0.001 allowed)
+Greatest relative difference: inf at index (4874,) (up to 0.001 allowed)
+===================================================================================
+compare with cpu
+cpu_result: tensor([inf, -inf, -inf,  ..., inf, -inf, -inf], dtype=torch.float16)
+inductor vs cpu
+eager vs cpu
+eager vs cpu failed: Tensor-likes are not close!
+
+Mismatched elements: 2 / 21845 (0.0%)
+Greatest absolute difference: inf at index (4874,) (up to 0.001 allowed)
+Greatest relative difference: nan at index (4874,) (up to 0.001 allowed)
+2026-12-09 08:56:30.774[INFO][testutils:394]param_shape:(21845, 3), param_dtype:float16, error_message:Precision verification failed, used_func:func
+2026-12-09 08:56:30.776[INFO][testutils:446]Target dir '/data/q00887602/TritonAutomation/testcase/inductorfeaturecases/01_Aten_OP/results_20261209085227/output_code' is ready (created if it did not exist).
+2026-12-09 08:56:30.776[INFO][testutils:456]Successfully copied output_code.py to /data/q00887602/TritonAutomation/testcase/inductorfeaturecases/01_Aten_OP/results_20261209085227/output_code/test_aten_addmv_shape3_dtype_float16_(21845, 3).py
+2026-12-09 08:56:30.780[INFO][testutils:230]clear env done: /tmp/torchinductor_root
+2026-12-09 08:56:31.280[WARNING][testutils:227]file ~/.triton/dump not found
+2026-12-09 08:56:31.281[WARNING][testutils:227]file ~/.triton/cache not found
+2026-12-09 08:56:31.281[INFO][testutils:230]clear env done: /data/q00887602/TritonAutomation/result_log
+2026-12-09 08:56:31.781[INFO][testutils:465]Test results saved in /data/q00887602/TritonAutomation/testcase/inductorfeaturecases/01_Aten_OP/results_20261209085227/atenop_result_table.csv
+----------------------------- Captured stderr call -----------------------------
+W1209 08:56:30.347000 68549 site-packages/torch/_inductor/debug.py:545] [0/0] model__10_inference_10 debug trace: /data/q00887602/TritonAutomation/result_log/torchinductor/model__10_inference_10.10
+------------------------------ Captured log call -------------------------------
+WARNING  torch_npu._inductor.config:split_tiling.py:1016 [3*x0, 0, 3*x0 + 1, 1, 3*x0 + 2, 2, x0] low_dims is null, {0}, {0}
+=============================== warnings summary ===============================
+../../../usr/local/python3.11.13/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13
+  /usr/local/python3.11.13/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+
+../../../usr/local/python3.11.13/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35
+  /usr/local/python3.11.13/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+
+../../../usr/local/python3.11.13/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49
+  /usr/local/python3.11.13/lib/python3.11/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+    @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape0_dtype_bfloat16
+  /usr/local/python3.11.13/lib/python3.11/site-packages/torch_npu/utils/storage.py:61: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+    if self.device.type == "npu":
+
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py: 14 warnings
+  /usr/local/python3.11.13/lib/python3.11/site-packages/torch/jit/_script.py:365: DeprecationWarning: `torch.jit.script_method` is deprecated. Please switch to `torch.compile` or `torch.export`.
+    warnings.warn(
+
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape0_dtype_bfloat16
+  /usr/local/python3.11.13/lib/python3.11/site-packages/triton/backends/ascend/compiler.py:1666: FutureWarning: Ascend environment variable 'TRITON_DISABLE_FFTS' is deprecated and will be removed in a future release; it is ignored; FFTS policy is derived from the explicit target architecture.
+    _warn_deprecated_ascend_env_vars()
+
+testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape0_dtype_bfloat16
+  /usr/local/python3.11.13/lib/python3.11/site-packages/triton/backends/ascend/compiler.py:1679: FutureWarning: Ascend compile option 'enable_vf_fusion' is deprecated and will be removed in a future release; it is ignored; this switch is no longer forwarded to the NPU compiler.
+    normalized_opts = opts if internal_options else _remove_deprecated_npu_options(opts)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED testcase/inductorfeaturecases/01_Aten_OP/script/decomposition/test_aten_addmv.py::TestAtenAddmv::test_aten_addmv_shape3_dtype_float16
+============ 1 failed, 17 passed, 20 warnings in 466.00s (0:07:46) =============

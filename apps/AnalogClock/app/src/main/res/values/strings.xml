@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">电子时钟</string>
+    <string name="chime_switch">分针每走一格响一声</string>
+    <string name="volume_master">主音量</string>
+    <string name="volume_tick">走针音量</string>
+    <string name="volume_chime">分钟提示音量</string>
 </resources>

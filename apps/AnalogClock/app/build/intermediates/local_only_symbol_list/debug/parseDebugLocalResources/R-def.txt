@@ -2,10 +2,22 @@ R_DEF: Internal format may change without notice
 local
 color bg
 color ic_launcher_background
+color panel
 drawable ic_launcher_background
 drawable ic_launcher_foreground
 id clockView
+id labelChime
+id labelMaster
+id labelTick
+id seekChime
+id seekMaster
+id seekTick
+id switchChime
 layout activity_main
 mipmap ic_launcher
 string app_name
+string chime_switch
+string volume_chime
+string volume_master
+string volume_tick
 style Theme.AnalogClock

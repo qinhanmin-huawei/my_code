@@ -49,18 +49,18 @@ class ClockView @JvmOverloads constructor(
 
     private var calendar: Calendar = Calendar.getInstance()
 
-    /** 走针声是否开启，仅用于表盘上的状态提示（变暗）。 */
-    private var soundOn = true
+    /** 是否静音，仅用于表盘上的状态提示（数字时间变暗）。 */
+    private var muted = false
 
     /** 由 Activity 每秒调用一次，刷新指针位置。 */
-    fun refresh() {
-        calendar = Calendar.getInstance()
+    fun setTime(time: Calendar) {
+        calendar = time
         invalidate()
     }
 
-    fun setSoundOn(on: Boolean) {
-        if (soundOn != on) {
-            soundOn = on
+    fun setMuted(value: Boolean) {
+        if (muted != value) {
+            muted = value
             invalidate()
         }
     }
@@ -228,7 +228,7 @@ class ClockView @JvmOverloads constructor(
         digitalPaint.textSize = radius * 0.125f
         digitalPaint.color = 0xFF3A4048.toInt()
         // 静音时把数字时间调暗，作为状态提示
-        digitalPaint.alpha = if (soundOn) 255 else 110
+        digitalPaint.alpha = if (muted) 110 else 255
 
         val fm = digitalPaint.fontMetrics
         val vOffset = -(fm.ascent + fm.descent) / 2f

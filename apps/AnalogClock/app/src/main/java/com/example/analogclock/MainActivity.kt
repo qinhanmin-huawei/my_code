@@ -5,30 +5,54 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.WindowManager
+import android.widget.SeekBar
+import android.widget.Switch
+import android.widget.TextView
+import java.util.Calendar
 
 class MainActivity : Activity() {
 
     private lateinit var clockView: ClockView
-    private val soundPlayer = TickSoundPlayer()
+    private lateinit var switchChime: Switch
+    private lateinit var seekMaster: SeekBar
+    private lateinit var seekTick: SeekBar
+    private lateinit var seekChime: SeekBar
+    private lateinit var labelMaster: TextView
+    private lateinit var labelTick: TextView
+    private lateinit var labelChime: TextView
+
+    private val soundPlayer = ClockSoundPlayer()
     private val handler = Handler(Looper.getMainLooper())
 
-    private var soundEnabled = true
+    /** 已处理的整秒序号，只有它变化时才刷新指针，避免重复刷新导致的跳格。 */
+    private var lastSecondIndex = Long.MIN_VALUE
 
-    /** 首次进入时先不发声，从下一个整秒边界开始滴答。 */
-    private var firstTick = true
+    /** 进入界面后的第一次刷新只对时，不发声。 */
+    private var firstRefresh = true
 
     private val ticker = object : Runnable {
         override fun run() {
-            clockView.refresh()
+            val secondIndex = System.currentTimeMillis() / 1000L
 
-            if (!firstTick && soundEnabled) {
-                soundPlayer.tick()
+            if (secondIndex != lastSecondIndex) {
+                lastSecondIndex = secondIndex
+                val calendar = Calendar.getInstance()
+                clockView.setTime(calendar)
+
+                if (!firstRefresh) {
+                    soundPlayer.playTick()
+                    // 秒针转满一圈（秒回到 0）时，分针走一格，提示一声
+                    if (switchChime.isChecked && calendar.get(Calendar.SECOND) == 0) {
+                        soundPlayer.playMinuteBeep()
+                    }
+                }
+                firstRefresh = false
             }
-            firstTick = false
 
-            // 对齐到下一个整秒，避免长时间运行产生累计误差
-            val now = System.currentTimeMillis()
-            handler.postDelayed(this, 1000L - now % 1000L)
+            // 对齐到下一个整秒并留出安全余量，保证回调总落在整秒之后，
+            // 避免"停一拍再跳两格"的抖动
+            val delay = 1000L - System.currentTimeMillis() % 1000L + 15L
+            handler.postDelayed(this, delay)
         }
     }
 
@@ -39,22 +63,47 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
 
         clockView = findViewById(R.id.clockView)
+        switchChime = findViewById(R.id.switchChime)
+        seekMaster = findViewById(R.id.seekMaster)
+        seekTick = findViewById(R.id.seekTick)
+        seekChime = findViewById(R.id.seekChime)
+        labelMaster = findViewById(R.id.labelMaster)
+        labelTick = findViewById(R.id.labelTick)
+        labelChime = findViewById(R.id.labelChime)
 
-        soundPlayer.prepare()
+        soundPlayer.prepare(this)
 
-        // 点击表盘：开关走针声
-        clockView.setOnClickListener {
-            soundEnabled = !soundEnabled
-            clockView.setSoundOn(soundEnabled)
-            if (!soundEnabled) {
-                firstTick = true
-            }
+        setupVolume(seekMaster, labelMaster, R.string.volume_master) { soundPlayer.setMasterVolume(it) }
+        setupVolume(seekTick, labelTick, R.string.volume_tick) { soundPlayer.setTickVolume(it) }
+        setupVolume(seekChime, labelChime, R.string.volume_chime) { soundPlayer.setBeepVolume(it) }
+    }
+
+    /** 绑定一个音量滑杆：同步标签文字与实际音量。 */
+    private fun setupVolume(bar: SeekBar, label: TextView, labelRes: Int, onChanged: (Float) -> Unit) {
+        fun render(progress: Int) {
+            label.text = "${getString(labelRes)}  $progress%"
         }
+
+        bar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
+            override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
+                render(progress)
+                onChanged(progress / 100f)
+            }
+
+            override fun onStartTrackingTouch(seekBar: SeekBar?) {}
+
+            override fun onStopTrackingTouch(seekBar: SeekBar?) {}
+        })
+
+        // 应用初始值
+        render(bar.progress)
+        onChanged(bar.progress / 100f)
     }
 
     override fun onResume() {
         super.onResume()
-        firstTick = true
+        lastSecondIndex = Long.MIN_VALUE
+        firstRefresh = true
         handler.post(ticker)
     }
 

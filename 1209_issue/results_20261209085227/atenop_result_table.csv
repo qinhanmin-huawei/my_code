@@ -1,0 +1,19 @@
+test_id,shape,dtype,status,error_message,used_func,eager_perfdata,inductor_perfdata,ratio_result,ratio
+test_aten_addmv_shape0_dtype_bfloat16,"(2, 2)",bfloat16,success,kernel generated,func,2.8864333333333336,21.183600000000002,FAIL,0.13625792279562177
+test_aten_addmv_shape0_dtype_float16,"(2, 2)",float16,success,kernel generated,func,2.8699000000000003,1.1503333333333332,PASS,2.4948420747609394
+test_aten_addmv_shape0_dtype_float32,"(2, 2)",float32,success,kernel generated,func,2.8770333333333338,1.1337333333333333,PASS,2.537663177701988
+test_aten_addmv_shape1_dtype_bfloat16,"(3, 5)",bfloat16,success,kernel generated,func,2.8871333333333333,795.4727666666666,FAIL,0.0036294559088823615
+test_aten_addmv_shape1_dtype_float16,"(3, 5)",float16,success,kernel generated,func,2.8416333333333332,1.8168666666666666,PASS,1.5640296481121345
+test_aten_addmv_shape1_dtype_float32,"(3, 5)",float32,success,kernel generated,func,2.921666666666667,1.8241333333333332,PASS,1.6016738542504205
+test_aten_addmv_shape2_dtype_bfloat16,"(256, 256)",bfloat16,success,kernel generated,func,4.0801,2.029166666666667,PASS,2.0107268993839833
+test_aten_addmv_shape2_dtype_float16,"(256, 256)",float16,success,kernel generated,func,3.9316333333333335,1.9334666666666667,PASS,2.0334632094338323
+test_aten_addmv_shape2_dtype_float32,"(256, 256)",float32,success,kernel generated,func,4.4388,2.1470333333333333,PASS,2.0674108459735137
+test_aten_addmv_shape3_dtype_bfloat16,"(21845, 3)",bfloat16,success,kernel generated,func,40.58410000000001,3.4716,PASS,11.690315704574262
+test_aten_addmv_shape3_dtype_float16,"(21845, 3)",float16,failure,Precision verification failed,func,-1,-1,UNKNOWN,
+test_aten_addmv_shape3_dtype_float32,"(21845, 3)",float32,success,kernel generated,func,5.204066666666666,3.3641333333333336,PASS,1.5469264000634138
+test_aten_addmv_shape4_dtype_bfloat16,"(255, 257)",bfloat16,success,kernel generated,func,3.9780333333333338,5.440166666666667,PASS,0.7312337244569713
+test_aten_addmv_shape4_dtype_float16,"(255, 257)",float16,success,kernel generated,func,4.000266666666667,6.9354000000000005,FAIL,0.5767896107890916
+test_aten_addmv_shape4_dtype_float32,"(255, 257)",float32,success,kernel generated,func,4.4479999999999995,3.082866666666667,PASS,1.442812966286789
+test_aten_addmv_shape5_dtype_bfloat16,"(1009, 65)",bfloat16,success,kernel generated,func,4.076733333333333,2.7979333333333334,PASS,1.4570516333484238
+test_aten_addmv_shape5_dtype_float16,"(1009, 65)",float16,success,kernel generated,func,3.9968333333333335,2.781966666666667,PASS,1.4366934662528905
+test_aten_addmv_shape5_dtype_float32,"(1009, 65)",float32,success,kernel generated,func,2.805133333333333,2.7621333333333333,PASS,1.0155676771577524

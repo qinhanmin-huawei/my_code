@@ -56,7 +56,7 @@
             ]
         },
         {
-            "outputFile": "com.example.analogclock.app-debug-4:/values_values.arsc.flat",
+            "outputFile": "C:\\Users\\q00887602\\.gradle\\daemon\\8.7\\com.example.analogclock.app-debug-4:\\values_values.arsc.flat",
             "map": [
                 {
                     "source": "D:\\0Code\\my_code\\apps\\AnalogClock\\app\\src\\main\\res\\values\\themes.xml",
@@ -104,6 +104,61 @@
                         "startOffsets": "55,92,149",
                         "endColumns": "36,56,39",
                         "endOffsets": "87,144,184"
+                    }
+                }
+            ]
+        },
+        {
+            "outputFile": "com.example.analogclock.app-debug-4:/values_values.arsc.flat",
+            "map": [
+                {
+                    "source": "D:\\0Code\\my_code\\apps\\AnalogClock\\app\\src\\main\\res\\values\\themes.xml",
+                    "from": {
+                        "startLines": "-1",
+                        "startColumns": "-1",
+                        "startOffsets": "-1"
+                    },
+                    "to": {
+                        "startLines": "37",
+                        "startColumns": "4",
+                        "startOffsets": "1799",
+                        "endLines": "42",
+                        "endColumns": "12",
+                        "endOffsets": "2140"
+                    }
+                },
+                {
+                    "source": "D:\\0Code\\my_code\\apps\\AnalogClock\\app\\src\\main\\res\\values\\strings.xml",
+                    "from": {
+                        "startLines": "-1,-1,8,12,9,21,14,11,17,16,15,10,13,22,23,30,29,32,31,24,25,20,19,26,27,6,-1,-1",
+                        "startColumns": "-1,-1,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,-1,-1",
+                        "startOffsets": "-1,-1,295,495,347,891,595,446,741,690,642,395,548,950,1001,1308,1247,1431,1378,1050,1113,838,789,1162,1204,239,-1,-1",
+                        "endColumns": "-1,-1,51,52,47,58,46,48,46,50,47,50,46,50,48,69,60,55,52,62,48,52,48,41,41,54,-1,-1",
+                        "endOffsets": "-1,-1,342,543,390,945,637,490,783,736,685,441,590,996,1045,1373,1303,1482,1426,1108,1157,886,833,1199,1241,289,-1,-1"
+                    },
+                    "to": {
+                        "startLines": "9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36",
+                        "startColumns": "4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4,4",
+                        "startOffsets": "370,412,463,515,568,616,675,722,771,818,869,917,968,1015,1066,1115,1185,1246,1302,1355,1418,1467,1520,1569,1611,1653,1708,1754",
+                        "endColumns": "41,50,51,52,47,58,46,48,46,50,47,50,46,50,48,69,60,55,52,62,48,52,48,41,41,54,45,44",
+                        "endOffsets": "407,458,510,563,611,670,717,766,813,864,912,963,1010,1061,1110,1180,1241,1297,1350,1413,1462,1515,1564,1606,1648,1703,1749,1794"
+                    }
+                },
+                {
+                    "source": "D:\\0Code\\my_code\\apps\\AnalogClock\\app\\src\\main\\res\\values\\colors.xml",
+                    "from": {
+                        "startLines": "6,-1,7,-1,-1,4,5",
+                        "startColumns": "4,-1,4,-1,-1,4,4",
+                        "startOffsets": "228,-1,269,-1,-1,132,179",
+                        "endColumns": "40,-1,43,-1,-1,46,48",
+                        "endOffsets": "264,-1,308,-1,-1,174,223"
+                    },
+                    "to": {
+                        "startLines": "2,3,4,5,6,7,8",
+                        "startColumns": "4,4,4,4,4,4,4",
+                        "startOffsets": "55,96,133,177,234,274,321",
+                        "endColumns": "40,36,43,56,39,46,48",
+                        "endOffsets": "91,128,172,229,269,316,365"
                     }
                 }
             ]

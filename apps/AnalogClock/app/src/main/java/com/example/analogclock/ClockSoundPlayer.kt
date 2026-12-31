@@ -15,6 +15,7 @@ import kotlin.math.sin
  *   44100Hz 单声道 16bit，已裁成 100ms 单次走针声（2ms 起振 + 约 30ms 机件余颤），
  *   嘀/嗒交替播放。
  * - 分钟提示音：代码实时合成的一声短促“滴”。
+ * - 倒计时结束铃声：代码实时合成的两声“铛铛”。
  *
  * 音量分三级：主音量 × 各通道音量，最终交给 AudioTrack.setVolume 生效。
  */
@@ -27,6 +28,7 @@ class ClockSoundPlayer {
     private var tickTrack: AudioTrack? = null
     private var tockTrack: AudioTrack? = null
     private var beepTrack: AudioTrack? = null
+    private var bellTrack: AudioTrack? = null
 
     /** 交替播放：true -> 嘀，false -> 嗒。 */
     private var playNextTick = true
@@ -39,6 +41,7 @@ class ClockSoundPlayer {
         tickTrack = createTrack(loadPcm(context, "clock_tick.pcm"))
         tockTrack = createTrack(loadPcm(context, "clock_tock.pcm"))
         beepTrack = createTrack(synthesizeMinuteBeep())
+        bellTrack = createTrack(synthesizeBell())
         applyVolumes()
     }
 
@@ -69,19 +72,27 @@ class ClockSoundPlayer {
         replay(beepTrack)
     }
 
+    /** 倒计时结束铃声（铛铛两声）。 */
+    fun playBell() {
+        replay(bellTrack)
+    }
+
     fun release() {
         tickTrack?.release()
         tockTrack?.release()
         beepTrack?.release()
+        bellTrack?.release()
         tickTrack = null
         tockTrack = null
         beepTrack = null
+        bellTrack = null
     }
 
     private fun applyVolumes() {
         tickTrack?.setVolume(masterVolume * tickVolume)
         tockTrack?.setVolume(masterVolume * tickVolume)
         beepTrack?.setVolume(masterVolume * beepVolume)
+        bellTrack?.setVolume(masterVolume * beepVolume)
     }
 
     private fun replay(track: AudioTrack?) {
@@ -124,6 +135,36 @@ class ClockSoundPlayer {
             out[i] = v
         }
         return toPcm(normalize(out), 0.75, fadeOutMs = 25)
+    }
+
+    /** 合成倒计时铃声：连敲两下的“铛、铛”，用多个泛音模拟金属钟声。 */
+    private fun synthesizeBell(): ShortArray {
+        val totalMs = 1500
+        val count = SAMPLE_RATE * totalMs / 1000
+        val out = DoubleArray(count)
+        val strikeStarts = doubleArrayOf(0.0, 0.42)
+        // 每行：泛音倍数、振幅、衰减系数
+        val partials = arrayOf(
+            doubleArrayOf(1.0, 1.0, 3.2),
+            doubleArrayOf(2.0, 0.55, 4.6),
+            doubleArrayOf(2.76, 0.35, 6.0),
+            doubleArrayOf(5.4, 0.18, 9.0)
+        )
+        val baseFreq = 660.0
+        for (strike in strikeStarts) {
+            val start = (strike * SAMPLE_RATE).toInt()
+            for (i in start until count) {
+                val t = (i - start).toDouble() / SAMPLE_RATE
+                val attack = if (t < 0.003) t / 0.003 else 1.0
+                var v = 0.0
+                for (p in partials) {
+                    val f = baseFreq * p[0]
+                    v += p[1] * sin(2 * PI * f * t) * exp(-t * p[2])
+                }
+                out[i] += v * attack
+            }
+        }
+        return toPcm(normalize(out), 0.85, fadeOutMs = 60)
     }
 
     private fun normalize(data: DoubleArray): DoubleArray {

@@ -1,9 +1,9 @@
 -- Merging decision tree log ---
 manifest
-ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:2:1-24:12
-INJECTED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:2:1-24:12
-INJECTED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:2:1-24:12
-INJECTED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:2:1-24:12
+ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:2:1-37:12
+INJECTED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:2:1-37:12
+INJECTED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:2:1-37:12
+INJECTED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:2:1-37:12
 	package
 		INJECTED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml
 	android:versionName
@@ -12,43 +12,69 @@ INJECTED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml
 		INJECTED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml
 	xmlns:android
 		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:2:11-69
+uses-permission#android.permission.FOREGROUND_SERVICE
+ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:4:5-77
+	android:name
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:4:22-74
+uses-permission#android.permission.FOREGROUND_SERVICE_SPECIAL_USE
+ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:5:5-89
+	android:name
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:5:22-86
+uses-permission#android.permission.POST_NOTIFICATIONS
+ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:6:5-77
+	android:name
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:6:22-74
 application
-ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:4:5-22:19
-INJECTED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:4:5-22:19
+ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:8:5-35:19
+INJECTED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:8:5-35:19
 	android:extractNativeLibs
 		INJECTED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml
 	android:supportsRtl
-		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:9:9-35
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:13:9-35
 	android:label
-		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:7:9-41
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:11:9-41
 	android:roundIcon
-		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:8:9-48
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:12:9-48
 	android:icon
-		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:6:9-43
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:10:9-43
 	android:allowBackup
-		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:5:9-35
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:9:9-35
 	android:theme
-		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:10:9-49
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:14:9-49
 activity#com.example.analogclock.MainActivity
-ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:12:9-21:20
+ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:16:9-25:20
 	android:screenOrientation
-		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:16:13-49
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:20:13-49
 	android:exported
-		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:15:13-36
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:19:13-36
 	android:configChanges
-		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:14:13-74
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:18:13-74
 	android:name
-		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:13:13-41
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:17:13-41
 intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
-ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:17:13-20:29
+ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:21:13-24:29
 action#android.intent.action.MAIN
-ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:18:17-69
+ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:22:17-69
 	android:name
-		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:18:25-66
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:22:25-66
 category#android.intent.category.LAUNCHER
-ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:19:17-77
+ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:23:17-77
 	android:name
-		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:19:27-74
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:23:27-74
+service#com.example.analogclock.ClockService
+ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:27:9-34:19
+	android:exported
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:29:13-37
+	android:foregroundServiceType
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:30:13-55
+	android:name
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:28:13-41
+property#android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE
+ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:31:13-33:74
+	android:value
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:33:17-71
+	android:name
+		ADDED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml:32:17-76
 uses-sdk
 INJECTED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml reason: use-sdk injection requested
 INJECTED from D:\0Code\my_code\apps\AnalogClock\app\src\main\AndroidManifest.xml
